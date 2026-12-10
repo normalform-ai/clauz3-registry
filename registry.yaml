@@ -251,16 +251,16 @@ libraries:
       result: passed
 - name: clauz3-tools-slack
   source: gh:normalform-ai/clauz3-tools-slack
-  ref: bba8d7477cab1fab47bbcaeae92b3fbc19f297ff
+  ref: acfae90639aba777f154fab87b9c6329939ff276
   visibility: private
   clauz3: 0.3.1
   domains:
   - slack
   accreditation:
-    status: failed
+    status: accredited
     clauz3: 0.3.1
     date: '2026-12-09'
-    commit: bba8d7477cab1fab47bbcaeae92b3fbc19f297ff
+    commit: acfae90639aba777f154fab87b9c6329939ff276
     runner: local
     run_url: null
     prover:
@@ -277,41 +277,8 @@ libraries:
       unexpected: []
     tests:
       command: just test
-      result: failed
-    detail: '`just test` failed; last lines:
-
-      All checks passed!
-
-      uv run ruff format --check clauz3_slack_bridge tests/test_bridge.py
-
-      3 files already formatted
-
-      uv run mypy
-
-      tests/test_bridge.py:1285: error: Argument "conversation" to "BridgeHost" has incompatible
-      type "Callable[[], _DummyConversation]"; expected "Callable[[], BridgeConversation]"  [arg-type]
-
-      tests/test_bridge.py:1285: error: Incompatible return value type (got "_DummyConversation",
-      expected "BridgeConversation")  [return-value]
-
-      tests/test_bridge.py:1285: note: "_DummyConversation" is missing following "BridgeConversation"
-      protocol members:
-
-      tests/test_bridge.py:1285: note:     clear_queue, resume_queue
-
-      tests/test_bridge.py:1285: note: Following member(s) of "_DummyConversation" have conflicts:
-
-      tests/test_bridge.py:1285: note:     Expected:
-
-      tests/test_bridge.py:1285: note:         def submit(self, text: str) -> Queued
-
-      tests/test_bridge.py:1285: note:     Got:
-
-      tests/test_bridge.py:1285: note:         def submit(self, text: str) -> None
-
-      Found 2 errors in 1 file (checked 3 source files)
-
-      error: recipe `check` failed on line 8 with exit code 1'
+      result: passed
+  notes: Declares clauz3>=0.3.1,<0.4 since acfae90 (normalform-ai/clauz3-tools-slack#4).
 - name: clauz3-tools-web-browser
   source: gh:normalform-ai/clauz3-tools-web-browser
   ref: dfe309c3edd94da3205941fd68af70e332aaba10

@@ -296,7 +296,7 @@ libraries:
     date: '2026-12-10'
     commit: dfe309c3edd94da3205941fd68af70e332aaba10
     runner: ci
-    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48612139215
     prover:
       z3: 5.5.0
       python: 3.12.16
@@ -340,7 +340,7 @@ libraries:
 
       ERROR tests/test_chromium.py::test_screenshot_refuses_wrong_site - cz3tools.b...
 
-      ================= 22 passed, 47 warnings, 13 errors in 21.32s ==================
+      ================= 22 passed, 47 warnings, 13 errors in 21.01s ==================
 
       error: recipe `pytest` failed on line 9 with exit code 1'
 - name: clauz3-bioinf-tools

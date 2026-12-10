@@ -1,5 +1,6 @@
-# clauz3 trusted-layer library registry. Validated against
-# src/clauz3_registry/registry.schema.json. Write name, source, ref,
+# clauz3 trusted-layer library registry. Its schema is
+# schema/registry.linkml.yaml (generated JSON Schema:
+# src/clauz3_registry/registry.schema.json). Write name, source, ref,
 # visibility and clauz3 by hand; `domains` and `accreditation` are written by
 # `clauz3-registry accredit` and must not be edited by hand.
 schema_version: 1

@@ -2,8 +2,9 @@ set shell := ["bash", "-cu"]
 
 default: test
 
-# Everything CI runs on every push: lint, types, schema validation, pytest and doctests.
-test: check validate pytest
+# Everything CI runs on every push: lint, types, schema freshness and
+# validation, pytest and doctests.
+test: check schema-check validate pytest
 
 pytest:
     uv run pytest
@@ -19,6 +20,16 @@ check:
 fmt:
     uv run ruff format .
     uv run ruff check --fix .
+
+# Regenerate the JSON Schema from schema/registry.linkml.yaml. LinkML runs in
+# an isolated environment (also available as the `linkml` extra); nothing
+# else needs it.
+schema:
+    uv run --no-project --with linkml==1.12.0 python scripts/registry-schema.py
+
+# Fail if the committed JSON Schema does not match the LinkML source.
+schema-check:
+    uv run --no-project --with linkml==1.12.0 python scripts/registry-schema.py --check
 
 # Validate registry.yaml against its JSON Schema.
 validate:

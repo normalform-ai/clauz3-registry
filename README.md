@@ -104,14 +104,27 @@ Records from a local run say `runner: local` and have no `run_url`.
    ```
 
    Do not write `domains` or `accreditation`; they are written by the runner.
-   `just validate` checks the entry against the
-   [schema](src/clauz3_registry/registry.schema.json).
+   `just validate` checks the entry against the schema (see below).
 3. Open a pull request. The **Accredit changed entries** workflow accredits
    every entry the pull request adds or changes and commits the records to
    the pull request's branch. On that bot commit, `ci.yml` runs again (in this
    repository a maintainer approves runs started by the bot) and the
    accreditation job skips itself, so the records commit never triggers
    another round.
+
+## Schema
+
+The schema's source of truth is the LinkML file
+[`schema/registry.linkml.yaml`](schema/registry.linkml.yaml). The JSON Schema
+[`src/clauz3_registry/registry.schema.json`](src/clauz3_registry/registry.schema.json)
+is generated from it and committed, with the source's SHA-256 in its
+`$comment`. Validation, here and in clauz3 core, uses only the committed JSON
+Schema; LinkML is never imported on that path.
+
+LinkML is needed only to regenerate. After editing the LinkML file, run
+`just schema` (LinkML in an isolated `uv --with` environment) or install the
+optional extra (`uv sync --extra linkml`). `just test`, and so CI, runs
+`just schema-check`, which fails if the committed JSON Schema is stale.
 
 ## CI
 
@@ -124,8 +137,9 @@ Records from a local run say `runner: local` and have no `run_url`.
 
 ### The token for private libraries
 
-Most libraries are private, and the workflow's own `GITHUB_TOKEN` can read
-only this repository. The workflows read a repository secret:
+This repository is public, but most libraries are private, and the
+workflow's own `GITHUB_TOKEN` can read only this repository. To accredit the
+private libraries the workflows read a repository secret:
 
 - **`CLAUZ3_REGISTRY_TOKEN`**: a fine-grained personal access token (or a
   GitHub App token) with **read-only Contents** access to the private
@@ -139,7 +153,9 @@ without it.
 
 ## Core integration
 
-`clauz3 libraries` and `clauz3 install` read this registry (see
-`docs/registry.md` in normalform-ai/clauz3), fall back to their built-in list
-when offline, and show each entry's accreditation status. Listing reads the
-YAML only; it never clones or executes library code.
+`clauz3 libraries` reads this registry's `registry.yaml` from `main` over
+plain HTTPS (the repository is public, so no token is needed), caches it, and
+shows each entry's accreditation status; `clauz3 install` and the Libraries
+view use the cached copy. Without a network or a cache they fall back to the
+built-in list. Listing reads the YAML only; it never clones or executes
+library code. See `docs/registry.md` in normalform-ai/clauz3.

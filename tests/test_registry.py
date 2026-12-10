@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -25,7 +27,7 @@ def test_entry_names_match_their_repositories() -> None:
         ({"visibility": "internal"}, "is not one of"),
         ({"clauz3": "main"}, "does not match"),
         ({"description": "copied text"}, "Additional properties"),
-        ({"accreditation": {"status": "great"}}, "is not one of"),
+        ({"accreditation": {"status": "great"}}, "is not valid under any"),
     ],
 )
 def test_schema_rejects(registry_file: Path, change: dict[str, object], message: str) -> None:
@@ -47,3 +49,13 @@ def test_save_round_trips_with_header(registry_file: Path) -> None:
     registry.save(data, registry_file)
     assert registry_file.read_text().startswith("# clauz3 trusted-layer library registry")
     assert registry.load(registry_file) == data
+
+
+def test_validation_does_not_need_linkml() -> None:
+    """The default path validates with the committed JSON Schema alone."""
+    code = (
+        "import sys; from clauz3_registry import cli, registry; "
+        f"registry.load(__import__('pathlib').Path({str(ROOT / 'registry.yaml')!r})); "
+        "assert not [m for m in sys.modules if m.startswith('linkml')]"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)

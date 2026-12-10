@@ -24,8 +24,9 @@ from jsonschema import Draft202012Validator
 REGISTRY = Path("registry.yaml")
 
 HEADER = """\
-# clauz3 trusted-layer library registry. Validated against
-# src/clauz3_registry/registry.schema.json. Write name, source, ref,
+# clauz3 trusted-layer library registry. Its schema is
+# schema/registry.linkml.yaml (generated JSON Schema:
+# src/clauz3_registry/registry.schema.json). Write name, source, ref,
 # visibility and clauz3 by hand; `domains` and `accreditation` are written by
 # `clauz3-registry accredit` and must not be edited by hand.
 """
@@ -39,10 +40,12 @@ class RegistryError(ValueError):
 
 
 def schema() -> dict[str, Any]:
-    """The registry's JSON Schema.
+    """The registry's JSON Schema, generated from schema/registry.linkml.yaml.
 
-    >>> schema()["title"]
-    'clauz3 trusted-layer library registry'
+    Only this committed file is needed to validate; LinkML is not imported.
+
+    >>> schema()["$comment"].startswith("Generated from schema/registry.linkml.yaml")
+    True
     """
     text = (files("clauz3_registry") / "registry.schema.json").read_text()
     return cast(dict[str, Any], json.loads(text))

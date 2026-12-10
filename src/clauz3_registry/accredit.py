@@ -224,6 +224,8 @@ def fresh_project(project: Path, requirement: str, env: dict[str, str]) -> None:
         cwd=project,
         env=env,
     )
+    # --bare writes no .python-version; pin it so every run uses PYTHON.
+    must(["uv", "python", "pin", "-q", PYTHON], cwd=project, env=env)
     must(["uv", "add", "-q", requirement], cwd=project, env=env)
 
 

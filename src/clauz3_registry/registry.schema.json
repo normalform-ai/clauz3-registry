@@ -1,0 +1,424 @@
+{
+  "$comment": "Generated from schema/registry.linkml.yaml, SHA256 7794b362f37419e431a9312623b78751322ca4b710f0546c21b3a92471c6ad74",
+  "$defs": {
+    "Accreditation": {
+      "additionalProperties": false,
+      "description": "Written by the runner; never hand-edited.",
+      "properties": {
+        "cases": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaseCounts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clauz3": {
+          "description": "Installed clauz3 version.",
+          "type": "string"
+        },
+        "commit": {
+          "description": "Commit sha the ref resolved to.",
+          "type": "string"
+        },
+        "date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string"
+        },
+        "detail": {
+          "description": "Why a failed accreditation failed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "manifest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManifestStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prover": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Prover"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_url": {
+          "description": "Link to the CI run; null for a local run.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runner": {
+          "$ref": "#/$defs/Runner"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "tests": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "clauz3",
+        "date",
+        "commit",
+        "runner"
+      ],
+      "title": "Accreditation",
+      "type": "object"
+    },
+    "CaseCounts": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "fail": {
+          "$ref": "#/$defs/Count"
+        },
+        "pass": {
+          "$ref": "#/$defs/Count"
+        },
+        "unexpected": {
+          "items": {
+            "$ref": "#/$defs/UnexpectedCase"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "pass",
+        "fail"
+      ],
+      "title": "CaseCounts",
+      "type": "object"
+    },
+    "Count": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "as_expected": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "as_expected"
+      ],
+      "title": "Count",
+      "type": "object"
+    },
+    "Entry": {
+      "additionalProperties": false,
+      "description": "One library. People write name, source, ref, visibility, clauz3 and the optional runner settings; the runner writes domains and accreditation.",
+      "properties": {
+        "accreditation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accreditation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "case_fixtures": {
+          "description": "Source roots (relative to the source root) of test-only trusted layers the cases import, such as a mock second domain. Each is installed into the project beside the library before proving.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "cases": {
+          "description": "Directory of proof cases, relative to the source root (default tests/cases). Cases are *_pass.py and *_fail.py files below it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clauz3": {
+          "description": "The clauz3 this ref is accredited against: a PyPI version (0.3.1) or git:<rev> of normalform-ai/clauz3.",
+          "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+([a-z0-9.+-]*)?|git:[A-Za-z0-9._/-]+)$",
+          "type": "string"
+        },
+        "domains": {
+          "description": "Written by the runner from the library's own manifests; never hand-edited.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "expected_refusals": {
+          "description": "Names of _fail cases (without .py) whose expected reason is a static refusal by clauz3 rather than a failed proof obligation.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Registry key; by convention the repository name.",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Free text for people.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "description": "Pinned tag or full commit sha that is accredited.",
+          "pattern": "^\\S+$",
+          "type": "string"
+        },
+        "requires_credentials": {
+          "description": "Credential names the library's tests need. An entry that lists any is marked credentials-required and is not run.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Where the library lives, as clauz3 install spells it.",
+          "pattern": "^gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "type": "string"
+        },
+        "test_recipe": {
+          "description": "Recipe of the source-root justfile that is the library's test target (default test); null when the library has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "test_setup": {
+          "description": "Commands run in the checkout, in the same scrubbed environment, before the test target; for local prerequisites such as a headless browser. They must not need credentials.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "test_timeout": {
+          "description": "Seconds the test target may run before it is killed and counts as failed (default 1800).",
+          "minimum": 60,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility"
+        }
+      },
+      "required": [
+        "name",
+        "source",
+        "ref",
+        "visibility",
+        "clauz3"
+      ],
+      "title": "Entry",
+      "type": "object"
+    },
+    "ManifestStatus": {
+      "description": "",
+      "enum": [
+        "present",
+        "legacy"
+      ],
+      "title": "ManifestStatus",
+      "type": "string"
+    },
+    "Prover": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "z3": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "Prover",
+      "type": "object"
+    },
+    "Registry": {
+      "additionalProperties": false,
+      "description": "The registry index.",
+      "properties": {
+        "libraries": {
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "maximum": 1,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "libraries"
+      ],
+      "title": "Registry",
+      "type": "object"
+    },
+    "Runner": {
+      "description": "",
+      "enum": [
+        "ci",
+        "local"
+      ],
+      "title": "Runner",
+      "type": "string"
+    },
+    "Status": {
+      "description": "",
+      "enum": [
+        "accredited",
+        "failed",
+        "credentials-required"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "TestOutcome": {
+      "description": "",
+      "enum": [
+        "passed",
+        "failed",
+        "none"
+      ],
+      "title": "TestOutcome",
+      "type": "string"
+    },
+    "TestResult": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "command": {
+          "description": "The command that ran; null when there is no test target.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/TestOutcome"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "TestResult",
+      "type": "object"
+    },
+    "UnexpectedCase": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "case": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "got": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "case",
+        "expected",
+        "got"
+      ],
+      "title": "UnexpectedCase",
+      "type": "object"
+    },
+    "Visibility": {
+      "description": "",
+      "enum": [
+        "public",
+        "private"
+      ],
+      "title": "Visibility",
+      "type": "string"
+    }
+  },
+  "$id": "https://normalform-ai.github.io/clauz3-registry/schema/registry/v1",
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "additionalProperties": false,
+  "description": "The registry index.",
+  "metamodel_version": "1.12.0",
+  "properties": {
+    "libraries": {
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "libraries"
+  ],
+  "title": "clauz3_registry",
+  "type": "object",
+  "version": null
+}

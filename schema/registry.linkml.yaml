@@ -1,0 +1,211 @@
+id: https://normalform-ai.github.io/clauz3-registry/schema/registry/v1
+name: clauz3_registry
+title: clauz3 trusted-layer library registry
+description: >-
+  The source of truth for registry.yaml. The JSON Schema in
+  src/clauz3_registry/registry.schema.json is generated from this file with
+  `just schema` and is all that runtime validation needs.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  cz3reg: https://normalform-ai.github.io/clauz3-registry/schema/registry/v1/
+imports:
+  - linkml:types
+default_prefix: cz3reg
+default_range: string
+
+classes:
+  Registry:
+    tree_root: true
+    description: The registry index.
+    attributes:
+      schema_version:
+        range: integer
+        required: true
+        minimum_value: 1
+        maximum_value: 1
+      libraries:
+        range: Entry
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  Entry:
+    description: >-
+      One library. People write name, source, ref, visibility, clauz3 and the
+      optional runner settings; the runner writes domains and accreditation.
+    attributes:
+      name:
+        required: true
+        description: Registry key; by convention the repository name.
+        pattern: '^[a-z0-9][a-z0-9-]*$'
+      source:
+        required: true
+        description: Where the library lives, as clauz3 install spells it.
+        pattern: '^gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+      ref:
+        required: true
+        description: Pinned tag or full commit sha that is accredited.
+        pattern: '^\S+$'
+      visibility:
+        required: true
+        range: Visibility
+      clauz3:
+        required: true
+        description: >-
+          The clauz3 this ref is accredited against: a PyPI version (0.3.1)
+          or git:<rev> of normalform-ai/clauz3.
+        pattern: '^([0-9]+\.[0-9]+\.[0-9]+([a-z0-9.+-]*)?|git:[A-Za-z0-9._/-]+)$'
+      cases:
+        description: >-
+          Directory of proof cases, relative to the source root (default
+          tests/cases). Cases are *_pass.py and *_fail.py files below it.
+      case_fixtures:
+        multivalued: true
+        description: >-
+          Source roots (relative to the source root) of test-only trusted
+          layers the cases import, such as a mock second domain. Each is
+          installed into the project beside the library before proving.
+      test_recipe:
+        description: >-
+          Recipe of the source-root justfile that is the library's test
+          target (default test); null when the library has none.
+      test_setup:
+        multivalued: true
+        description: >-
+          Commands run in the checkout, in the same scrubbed environment,
+          before the test target; for local prerequisites such as a headless
+          browser. They must not need credentials.
+      test_timeout:
+        range: integer
+        minimum_value: 60
+        description: >-
+          Seconds the test target may run before it is killed and counts as
+          failed (default 1800).
+      expected_refusals:
+        multivalued: true
+        description: >-
+          Names of _fail cases (without .py) whose expected reason is a
+          static refusal by clauz3 rather than a failed proof obligation.
+      requires_credentials:
+        multivalued: true
+        description: >-
+          Credential names the library's tests need. An entry that lists any
+          is marked credentials-required and is not run.
+      notes:
+        description: Free text for people.
+      domains:
+        multivalued: true
+        description: >-
+          Written by the runner from the library's own manifests; never
+          hand-edited.
+      accreditation:
+        range: Accreditation
+        inlined: true
+
+  Accreditation:
+    description: Written by the runner; never hand-edited.
+    attributes:
+      status:
+        required: true
+        range: Status
+      clauz3:
+        required: true
+        description: Installed clauz3 version.
+      date:
+        required: true
+        pattern: '^\d{4}-\d{2}-\d{2}$'
+      commit:
+        required: true
+        description: Commit sha the ref resolved to.
+      runner:
+        required: true
+        range: Runner
+      run_url:
+        description: Link to the CI run; null for a local run.
+      prover:
+        range: Prover
+        inlined: true
+      manifest:
+        range: ManifestStatus
+      cases:
+        range: CaseCounts
+        inlined: true
+      tests:
+        range: TestResult
+        inlined: true
+      detail:
+        description: Why a failed accreditation failed.
+
+  Prover:
+    attributes:
+      z3:
+      python:
+
+  CaseCounts:
+    attributes:
+      pass:
+        range: Count
+        inlined: true
+        required: true
+      fail:
+        range: Count
+        inlined: true
+        required: true
+      unexpected:
+        range: UnexpectedCase
+        multivalued: true
+        inlined_as_list: true
+
+  Count:
+    attributes:
+      total:
+        range: integer
+        required: true
+        minimum_value: 0
+      as_expected:
+        range: integer
+        required: true
+        minimum_value: 0
+
+  UnexpectedCase:
+    attributes:
+      case:
+        required: true
+      expected:
+        required: true
+      got:
+        required: true
+
+  TestResult:
+    attributes:
+      command:
+        description: The command that ran; null when there is no test target.
+      result:
+        required: true
+        range: TestOutcome
+
+enums:
+  Visibility:
+    permissible_values:
+      public:
+      private:
+  Status:
+    permissible_values:
+      accredited:
+        description: Every case concluded as expected and the test target passed (or there is none).
+      failed:
+      credentials-required:
+  Runner:
+    permissible_values:
+      ci:
+      local:
+  ManifestStatus:
+    permissible_values:
+      present:
+      legacy:
+        description: The library has no cz3tools/<domain>/clauz3.yaml manifests.
+  TestOutcome:
+    permissible_values:
+      passed:
+      failed:
+      none:

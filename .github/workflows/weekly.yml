@@ -1,0 +1,52 @@
+# Re-accredit every entry against the latest clauz3 release and open (or
+# update) an issue when an accredited entry now fails. Records in
+# registry.yaml are not rewritten: they stay the evidence for each pin.
+name: Weekly re-accreditation
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  reaccredit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v3
+      - run: uv sync --locked
+      - name: Accredit everything against the latest clauz3
+        env:
+          CLAUZ3_REGISTRY_TOKEN: ${{ secrets.CLAUZ3_REGISTRY_TOKEN }}
+        run: |
+          skip=""
+          if [ -z "$CLAUZ3_REGISTRY_TOKEN" ]; then
+            echo "::notice::CLAUZ3_REGISTRY_TOKEN is not set; private entries are skipped."
+            skip="--skip-private"
+          fi
+          uv run clauz3-registry accredit --all --clauz3 latest --no-write $skip --report report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-accreditation-report
+          path: report.json
+      - name: Open or update a regression issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if uv run clauz3-registry regressions report.json --output body.md; then
+            exit 0
+          fi
+          title="Accreditation regressions against the latest clauz3"
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi

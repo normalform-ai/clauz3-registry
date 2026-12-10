@@ -1,0 +1,70 @@
+# Accredit every entry a pull request adds or changes, and commit the records
+# back to the pull request's branch.
+name: Accredit changed entries
+
+on:
+  pull_request:
+    paths: [registry.yaml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: accredit-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  accredit:
+    # The records commit below must not trigger another round of itself.
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v3
+      - run: uv sync --locked
+      - name: Find changed entries
+        id: changed
+        run: |
+          git fetch -q origin "${{ github.base_ref }}"
+          git show "FETCH_HEAD:registry.yaml" > "$RUNNER_TEMP/base.yaml" 2>/dev/null || : > "$RUNNER_TEMP/base.yaml"
+          names=$(uv run clauz3-registry changed "$RUNNER_TEMP/base.yaml" | paste -sd' ' -)
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+          echo "Changed entries: ${names:-none}"
+      - name: Accredit
+        if: steps.changed.outputs.names != ''
+        env:
+          # Fine-grained token with read-only Contents access to the private
+          # library repositories. Without it, private entries are skipped.
+          CLAUZ3_REGISTRY_TOKEN: ${{ secrets.CLAUZ3_REGISTRY_TOKEN }}
+        run: |
+          skip=""
+          if [ -z "$CLAUZ3_REGISTRY_TOKEN" ]; then
+            echo "::notice::CLAUZ3_REGISTRY_TOKEN is not set; private entries are skipped."
+            skip="--skip-private"
+          fi
+          uv run clauz3-registry accredit ${{ steps.changed.outputs.names }} $skip --report "$RUNNER_TEMP/report.json"
+          uv run clauz3-registry list >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit records
+        if: steps.changed.outputs.names != '' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if git diff --quiet registry.yaml; then
+            echo "Records unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Record accreditation for ${{ steps.changed.outputs.names }}" registry.yaml
+          git push -q origin "HEAD:${{ github.head_ref }}"
+      - uses: actions/upload-artifact@v4
+        if: steps.changed.outputs.names != ''
+        with:
+          name: accreditation-report
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: ignore

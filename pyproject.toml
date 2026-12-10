@@ -1,0 +1,55 @@
+[project]
+name = "clauz3-registry"
+version = "0.1.0"
+description = "Registry of clauz3 trusted-layer libraries, with CI accreditation of each pinned version"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+    "tomlkit>=0.13",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+# Only to regenerate src/clauz3_registry/registry.schema.json (`just schema`);
+# validation needs the committed JSON Schema alone.
+linkml = ["linkml==1.12.0"]
+
+[project.scripts]
+clauz3-registry = "clauz3_registry.cli:app"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-jsonschema>=4.23",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+# prove_cases.py runs inside the accreditation project, where clauz3 is installed.
+doctest_optionflags = ["ELLIPSIS", "NORMALIZE_WHITESPACE"]
+addopts = "--doctest-modules --ignore=src/clauz3_registry/prove_cases.py"
+testpaths = ["src", "tests"]
+norecursedirs = [".git", ".venv"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+exclude = ["src/clauz3_registry/prove_cases.py"]

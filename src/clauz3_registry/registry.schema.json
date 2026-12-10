@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/normalform-ai/clauz3-registry/registry.schema.json",
+  "title": "clauz3 trusted-layer library registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "libraries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "libraries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "ref",
+        "visibility",
+        "clauz3"
+      ],
+      "properties": {
+        "name": {
+          "description": "Registry key; by convention the repository name.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "source": {
+          "description": "Where the library lives, as clauz3 install spells it.",
+          "type": "string",
+          "pattern": "^gh:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "ref": {
+          "description": "Pinned tag or full commit sha that is accredited.",
+          "type": "string",
+          "minLength": 1
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "clauz3": {
+          "description": "The clauz3 this ref is accredited against: a PyPI version (0.3.1) or git:<rev> of normalform-ai/clauz3.",
+          "type": "string",
+          "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+([a-z0-9.+-]*)?|git:[A-Za-z0-9._/-]+)$"
+        },
+        "cases": {
+          "description": "Directory of proof cases, relative to the source root. Cases are *_pass.py and *_fail.py files anywhere below it.",
+          "type": "string",
+          "default": "tests/cases"
+        },
+        "case_fixtures": {
+          "description": "Source roots (relative to the source root) of test-only trusted layers the cases import, such as a mock second domain. Each is installed into the project beside the library before proving.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "test_recipe": {
+          "description": "Recipe of the source-root justfile that is the library's test target; null when the library has none.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "test"
+        },
+        "test_setup": {
+          "description": "Commands run in the checkout, in the same scrubbed environment, before the test target; for local prerequisites such as a headless browser. They must not need credentials.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test_timeout": {
+          "description": "Seconds the test target may run before it is killed and counts as failed (default 1800).",
+          "type": "integer",
+          "minimum": 60
+        },
+        "expected_refusals": {
+          "description": "Names of _fail cases (without .py) whose expected reason is a static refusal by clauz3 rather than a failed proof obligation.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "requires_credentials": {
+          "description": "Credential names the library's tests need. An entry that lists any is marked credentials-required and is not run.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        },
+        "domains": {
+          "description": "Written by the runner from the installed library's manifests; never hand-edited.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accreditation": {
+          "$ref": "#/$defs/accreditation"
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "as_expected"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "as_expected": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "accreditation": {
+      "description": "Written by the runner; never hand-edited.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "clauz3",
+        "date",
+        "commit",
+        "runner"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "accredited",
+            "failed",
+            "credentials-required"
+          ],
+          "description": "accredited: every case concluded as expected and the test target passed (or there is none)."
+        },
+        "clauz3": {
+          "type": "string",
+          "description": "Installed clauz3 version."
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "commit": {
+          "type": "string",
+          "description": "Commit sha the ref resolved to."
+        },
+        "runner": {
+          "enum": [
+            "ci",
+            "local"
+          ]
+        },
+        "run_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prover": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "z3": {
+              "type": "string"
+            },
+            "python": {
+              "type": "string"
+            }
+          }
+        },
+        "manifest": {
+          "enum": [
+            "present",
+            "legacy"
+          ],
+          "description": "legacy: the library has no cz3tools/<domain>/clauz3.yaml manifests."
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pass",
+            "fail"
+          ],
+          "properties": {
+            "pass": {
+              "$ref": "#/$defs/count"
+            },
+            "fail": {
+              "$ref": "#/$defs/count"
+            },
+            "unexpected": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case",
+                  "expected",
+                  "got"
+                ],
+                "properties": {
+                  "case": {
+                    "type": "string"
+                  },
+                  "expected": {
+                    "type": "string"
+                  },
+                  "got": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "command": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "result": {
+              "enum": [
+                "passed",
+                "failed",
+                "none"
+              ]
+            }
+          }
+        },
+        "detail": {
+          "type": "string",
+          "description": "Why a failed accreditation failed."
+        }
+      }
+    }
+  }
+}

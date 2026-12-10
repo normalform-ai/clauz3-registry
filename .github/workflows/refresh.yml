@@ -1,0 +1,48 @@
+# Manually re-accredit every entry at its pinned ref and clauz3, and open a
+# pull request with the new records (for example after adding the token, to
+# replace records from local runs with CI records).
+name: Refresh all records
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v3
+      - run: uv sync --locked
+      - name: Accredit everything at its pins
+        env:
+          CLAUZ3_REGISTRY_TOKEN: ${{ secrets.CLAUZ3_REGISTRY_TOKEN }}
+        run: |
+          skip=""
+          if [ -z "$CLAUZ3_REGISTRY_TOKEN" ]; then
+            echo "::notice::CLAUZ3_REGISTRY_TOKEN is not set; private entries are skipped."
+            skip="--skip-private"
+          fi
+          uv run clauz3-registry accredit --all $skip
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet registry.yaml; then
+            echo "Records unchanged."
+            exit 0
+          fi
+          branch="refresh-records-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -q -m "Refresh accreditation records" registry.yaml
+          git push -q origin "$branch"
+          gh pr create --title "Refresh accreditation records" \
+            --body "Re-accredited every entry at its pin in ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."

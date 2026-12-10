@@ -1,0 +1,375 @@
+# clauz3 trusted-layer library registry. Validated against
+# src/clauz3_registry/registry.schema.json. Write name, source, ref,
+# visibility and clauz3 by hand; `domains` and `accreditation` are written by
+# `clauz3-registry accredit` and must not be edited by hand.
+schema_version: 1
+libraries:
+- name: clauz3-install-test-fixture
+  source: gh:normalform-ai/clauz3-install-test-fixture
+  ref: 07226967ab2d9d630c773aca8eae7125ac0b8dee
+  visibility: public
+  clauz3: 0.3.1
+  cases: cases
+  test_recipe: null
+  notes: Tiny fixture for core's cross-repo install tests; the one public entry, so CI accredits
+    it without a token.
+  domains:
+  - email
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: 07226967ab2d9d630c773aca8eae7125ac0b8dee
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: legacy
+    cases:
+      pass:
+        total: 1
+        as_expected: 1
+      fail:
+        total: 1
+        as_expected: 1
+      unexpected: []
+    tests:
+      command: null
+      result: none
+- name: clauz3-tools-agents
+  source: gh:normalform-ai/clauz3-tools-agents
+  ref: 9866504d44dbede0f3379ce91290b49c557fd4f5
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - agents/core
+  - agents/orca
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: 9866504d44dbede0f3379ce91290b49c557fd4f5
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 17
+        as_expected: 17
+      fail:
+        total: 42
+        as_expected: 42
+      unexpected: []
+    tests:
+      command: just test
+      result: passed
+- name: clauz3-tools-assistant
+  source: gh:normalform-ai/clauz3-tools-assistant
+  ref: 92df8d8c9d752f563ab8d4533d28857f968712d2
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - email
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: 92df8d8c9d752f563ab8d4533d28857f968712d2
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: legacy
+    cases:
+      pass:
+        total: 9
+        as_expected: 9
+      fail:
+        total: 8
+        as_expected: 8
+      unexpected: []
+    tests:
+      command: clauz3 test .
+      result: passed
+  notes: Legacy layout (no clauz3.yaml manifests). Its email domain is superseded by stdlib:google_workspace
+    and cannot be installed beside it.
+- name: clauz3-tools-autolabs
+  source: gh:normalform-ai/clauz3-tools-autolabs
+  ref: bf164f7ba21addfa7f08c2fe9c2f936e55e34e04
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - normalform/sigil
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: bf164f7ba21addfa7f08c2fe9c2f936e55e34e04
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 18
+        as_expected: 18
+      fail:
+        total: 24
+        as_expected: 24
+      unexpected: []
+    tests:
+      command: just test
+      result: passed
+- name: clauz3-tools-commerce
+  source: gh:normalform-ai/clauz3-tools-commerce
+  ref: 43d15e091c9e63407f22e83c6081fbadc61f7443
+  visibility: private
+  clauz3: 0.3.1
+  case_fixtures:
+  - tests/fixtures
+  domains:
+  - commerce/booking
+  - commerce/core
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: 43d15e091c9e63407f22e83c6081fbadc61f7443
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 24
+        as_expected: 24
+      fail:
+        total: 29
+        as_expected: 29
+      unexpected: []
+    tests:
+      command: just test
+      result: passed
+- name: clauz3-tools-epics
+  source: gh:normalform-ai/clauz3-tools-epics
+  ref: b11e4bdfbcb9240819f84a00e3b6c46d2b97dcda
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - normalform/epics
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: b11e4bdfbcb9240819f84a00e3b6c46d2b97dcda
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 9
+        as_expected: 9
+      fail:
+        total: 14
+        as_expected: 14
+      unexpected: []
+    tests:
+      command: just test
+      result: passed
+- name: clauz3-tools-finance
+  source: gh:normalform-ai/clauz3-tools-finance
+  ref: 4642392a6faac969d91def3d8a2cc3e1d8a95780
+  visibility: private
+  clauz3: 0.3.1
+  notes: Pinned to main (YNAB). Monarch is in PR
+  domains:
+  - finance/ynab
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: 4642392a6faac969d91def3d8a2cc3e1d8a95780
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 18
+        as_expected: 18
+      fail:
+        total: 35
+        as_expected: 35
+      unexpected: []
+    tests:
+      command: just test
+      result: passed
+- name: clauz3-tools-home
+  source: gh:normalform-ai/clauz3-tools-home
+  ref: f9b84875becfb4b5d70bd71b962c14886a111978
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - home/hue
+  - home/sonos
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: f9b84875becfb4b5d70bd71b962c14886a111978
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: legacy
+    cases:
+      pass:
+        total: 5
+        as_expected: 5
+      fail:
+        total: 5
+        as_expected: 5
+      unexpected: []
+    tests:
+      command: clauz3 test .
+      result: passed
+- name: clauz3-tools-slack
+  source: gh:normalform-ai/clauz3-tools-slack
+  ref: bba8d7477cab1fab47bbcaeae92b3fbc19f297ff
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - slack
+  accreditation:
+    status: failed
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: bba8d7477cab1fab47bbcaeae92b3fbc19f297ff
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 13
+        as_expected: 13
+      fail:
+        total: 21
+        as_expected: 21
+      unexpected: []
+    tests:
+      command: just test
+      result: failed
+    detail: '`just test` failed; last lines:
+
+      All checks passed!
+
+      uv run ruff format --check clauz3_slack_bridge tests/test_bridge.py
+
+      3 files already formatted
+
+      uv run mypy
+
+      tests/test_bridge.py:1285: error: Argument "conversation" to "BridgeHost" has incompatible
+      type "Callable[[], _DummyConversation]"; expected "Callable[[], BridgeConversation]"  [arg-type]
+
+      tests/test_bridge.py:1285: error: Incompatible return value type (got "_DummyConversation",
+      expected "BridgeConversation")  [return-value]
+
+      tests/test_bridge.py:1285: note: "_DummyConversation" is missing following "BridgeConversation"
+      protocol members:
+
+      tests/test_bridge.py:1285: note:     clear_queue, resume_queue
+
+      tests/test_bridge.py:1285: note: Following member(s) of "_DummyConversation" have conflicts:
+
+      tests/test_bridge.py:1285: note:     Expected:
+
+      tests/test_bridge.py:1285: note:         def submit(self, text: str) -> Queued
+
+      tests/test_bridge.py:1285: note:     Got:
+
+      tests/test_bridge.py:1285: note:         def submit(self, text: str) -> None
+
+      Found 2 errors in 1 file (checked 3 source files)
+
+      error: recipe `check` failed on line 8 with exit code 1'
+- name: clauz3-tools-web-browser
+  source: gh:normalform-ai/clauz3-tools-web-browser
+  ref: dfe309c3edd94da3205941fd68af70e332aaba10
+  visibility: private
+  clauz3: 0.3.1
+  test_setup:
+  - uv run playwright install --with-deps chromium
+  domains:
+  - browser/chrome
+  - browser/chromium
+  - browser/core
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: dfe309c3edd94da3205941fd68af70e332aaba10
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 15
+        as_expected: 15
+      fail:
+        total: 24
+        as_expected: 24
+      unexpected: []
+    tests:
+      command: just test
+      result: passed
+- name: clauz3-bioinf-tools
+  source: gh:normalform-ai/clauz3-bioinf-tools
+  ref: 370f7db4d19feef8aa0ac04a894ff7983a9c942b
+  visibility: private
+  clauz3: 0.3.1
+  domains:
+  - ncbi
+  accreditation:
+    status: accredited
+    clauz3: 0.3.1
+    date: '2026-12-09'
+    commit: 370f7db4d19feef8aa0ac04a894ff7983a9c942b
+    runner: local
+    run_url: null
+    prover:
+      z3: 5.5.0
+      python: 3.12.9
+    manifest: present
+    cases:
+      pass:
+        total: 7
+        as_expected: 7
+      fail:
+        total: 15
+        as_expected: 15
+      unexpected: []
+    tests:
+      command: just test
+      result: passed

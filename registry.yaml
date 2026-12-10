@@ -21,7 +21,7 @@ libraries:
     date: '2026-12-10'
     commit: 07226967ab2d9d630c773aca8eae7125ac0b8dee
     runner: ci
-    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48456818206
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48456870832
     prover:
       z3: 5.5.0
       python: 3.14.4

@@ -18,13 +18,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: 07226967ab2d9d630c773aca8eae7125ac0b8dee
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48456818206
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.14.4
     manifest: legacy
     cases:
       pass:

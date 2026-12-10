@@ -108,9 +108,10 @@ Records from a local run say `runner: local` and have no `run_url`.
    [schema](src/clauz3_registry/registry.schema.json).
 3. Open a pull request. The **Accredit changed entries** workflow accredits
    every entry the pull request adds or changes and commits the records to
-   the pull request's branch. That commit is made with the workflow token, so
-   GitHub does not run checks on it again; the accreditation job's result on
-   the previous commit is the check.
+   the pull request's branch. On that bot commit, `ci.yml` runs again (in this
+   repository a maintainer approves runs started by the bot) and the
+   accreditation job skips itself, so the records commit never triggers
+   another round.
 
 ## CI
 

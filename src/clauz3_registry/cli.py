@@ -127,10 +127,34 @@ def accredit_command(
             if write:
                 if domains is not None:
                     entry["domains"] = domains
-                entry["accreditation"] = record
+                if not same_evidence(entry.get("accreditation"), record):
+                    entry["accreditation"] = record
                 registry.save(data, path)
     if report is not None:
         report.write_text(json.dumps(results, indent=2))
+
+
+def same_evidence(old: dict[str, Any] | None, new: dict[str, Any]) -> bool:
+    """Whether a CI record ``old`` already states what ``new`` found.
+
+    Re-running an unchanged entry then leaves its record (and its run link)
+    alone instead of rewriting only the date.
+
+    >>> ci = {"status": "accredited", "runner": "ci", "date": "2026-12-01",
+    ...       "run_url": "https://ci/1", "commit": "abc"}
+    >>> same_evidence(ci, {**ci, "date": "2026-12-09", "run_url": "https://ci/2"})
+    True
+    >>> same_evidence(ci, {**ci, "status": "failed"})
+    False
+    >>> same_evidence({**ci, "runner": "local"}, ci)
+    False
+    """
+    if old is None or old.get("runner") != "ci" or new.get("runner") != "ci":
+        return False
+    volatile = {"date", "run_url"}
+    return {k: v for k, v in old.items() if k not in volatile} == {
+        k: v for k, v in new.items() if k not in volatile
+    }
 
 
 @app.command()

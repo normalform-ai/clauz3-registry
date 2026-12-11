@@ -160,6 +160,12 @@ libraries:
     tests:
       command: just test
       result: passed
+- name: clauz3-tools-datause
+  source: gh:normalform-ai/clauz3-tools-datause
+  ref: 79c72e570b4cabb0ad908efa0cca56112ac13621
+  visibility: private
+  clauz3: git:786bc966db464111da8e0f07656af92d479fc050
+  notes: Needs clauz3 main at 786bc96 (normalform-ai/clauz3#96, unreleased after 0.3.1).
 - name: clauz3-tools-epics
   source: gh:normalform-ai/clauz3-tools-epics
   ref: b11e4bdfbcb9240819f84a00e3b6c46d2b97dcda

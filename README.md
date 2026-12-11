@@ -133,7 +133,7 @@ optional extra (`uv sync --extra linkml`). `just test`, and so CI, runs
 | `ci.yml` | every push and pull request | `just test` |
 | `accredit-pr.yml` | pull requests that touch `registry.yaml` | accredit added or changed entries, commit the records |
 | `weekly.yml` | Mondays, or by hand | accredit everything against the latest clauz3 release without rewriting records; open or comment on an issue for each entry that was accredited and now fails |
-| `refresh.yml` | by hand | re-accredit everything at its pins and open a pull request with the records |
+| `refresh.yml` | by hand | re-accredit everything at its pins and open a pull request with the records (as the registry App, so CI runs on it) |
 
 ### The token for private libraries
 
@@ -150,6 +150,31 @@ secrets), private entries are skipped with a notice in the run log and their
 existing records are left as they are. Public entries still run. The token is
 given to the runner process only; library code runs in a scrubbed environment
 without it.
+
+### The App that opens pull requests
+
+`refresh.yml` pushes its branch and opens its pull request with a token minted
+from a GitHub App, because a pull request opened with the workflow's own
+`GITHUB_TOKEN` starts no `pull_request` workflows, so CI and accreditation
+would never run on it. Without the App's secrets, the workflow stops at its
+first step with an error naming the missing ones. Set it up once:
+
+1. Create the App under the `normalform-ai` organization (Settings → Developer
+   settings → GitHub Apps → New GitHub App). Give it any name and homepage,
+   untick **Webhook → Active**, and grant exactly these **repository
+   permissions**: **Contents: Read and write** and **Pull requests: Read and
+   write** (Metadata: Read-only is added automatically). Leave every other
+   permission at No access, and choose **Only on this account**.
+2. On the App's page, note the **App ID** and generate a **private key** (a
+   `.pem` file downloads).
+3. Install the App (Install App → `normalform-ai`) with **Only select
+   repositories** → `clauz3-registry`.
+4. In this repository (Settings → Secrets and variables → Actions), add two
+   repository secrets: **`REGISTRY_APP_ID`** with the App ID, and
+   **`REGISTRY_APP_PRIVATE_KEY`** with the whole contents of the `.pem` file.
+
+`weekly.yml` only opens or comments on issues, which need no CI, so it keeps
+using `GITHUB_TOKEN`.
 
 ## Core integration
 

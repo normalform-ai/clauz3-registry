@@ -29,6 +29,13 @@ jobs:
           enable-cache: true
       - uses: extractions/setup-just@v3
       - run: uv sync --locked
+      # Ubuntu 23.10+ runners forbid unprivileged user namespaces through
+      # AppArmor, so Chromium (Playwright's, which clauz3-tools-web-browser
+      # installs in its test_setup) aborts with "No usable sandbox!". Lift the
+      # restriction, as Chromium's docs describe, rather than running the
+      # browser without its sandbox.
+      - name: Allow Chromium's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Find changed entries
         id: changed
         run: |

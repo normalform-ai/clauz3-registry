@@ -49,13 +49,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: 9866504d44dbede0f3379ce91290b49c557fd4f5
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -78,13 +78,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: 92df8d8c9d752f563ab8d4533d28857f968712d2
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: legacy
     cases:
       pass:
@@ -109,13 +109,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: bf164f7ba21addfa7f08c2fe9c2f936e55e34e04
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -141,13 +141,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: 43d15e091c9e63407f22e83c6081fbadc61f7443
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -170,13 +170,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: b11e4bdfbcb9240819f84a00e3b6c46d2b97dcda
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -200,13 +200,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: 4642392a6faac969d91def3d8a2cc3e1d8a95780
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -230,13 +230,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: f9b84875becfb4b5d70bd71b962c14886a111978
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: legacy
     cases:
       pass:
@@ -259,13 +259,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: acfae90639aba777f154fab87b9c6329939ff276
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -291,15 +291,15 @@ libraries:
   - browser/chromium
   - browser/core
   accreditation:
-    status: accredited
+    status: failed
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: dfe309c3edd94da3205941fd68af70e332aaba10
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48612139215
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
@@ -311,7 +311,38 @@ libraries:
       unexpected: []
     tests:
       command: just test
-      result: passed
+      result: failed
+    detail: '`just test` failed; last lines:
+
+      ERROR tests/test_chromium.py::test_read_page_lists_roles_and_names - cz3tools...
+
+      ERROR tests/test_chromium.py::test_page_text - cz3tools.browser.chromium.trus...
+
+      ERROR tests/test_chromium.py::test_tab_persists_across_processes - cz3tools.b...
+
+      ERROR tests/test_chromium.py::test_click_acts_on_named_element - cz3tools.bro...
+
+      ERROR tests/test_chromium.py::test_fill_sets_value_without_submitting - cz3to...
+
+      ERROR tests/test_chromium.py::test_click_refuses_unmatched_element[button-Delete]
+
+      ERROR tests/test_chromium.py::test_click_refuses_unmatched_element[link-Sign in]
+
+      ERROR tests/test_chromium.py::test_click_refuses_unmatched_element[button-sign in]
+
+      ERROR tests/test_chromium.py::test_click_refuses_ambiguous_element - cz3tools...
+
+      ERROR tests/test_chromium.py::test_actions_refused_after_link_leaves_site - c...
+
+      ERROR tests/test_chromium.py::test_unknown_tab_raises - cz3tools.browser.chro...
+
+      ERROR tests/test_chromium.py::test_screenshot_writes_jpeg - cz3tools.browser....
+
+      ERROR tests/test_chromium.py::test_screenshot_refuses_wrong_site - cz3tools.b...
+
+      ================= 22 passed, 47 warnings, 13 errors in 21.01s ==================
+
+      error: recipe `pytest` failed on line 9 with exit code 1'
 - name: clauz3-bioinf-tools
   source: gh:normalform-ai/clauz3-bioinf-tools
   ref: 370f7db4d19feef8aa0ac04a894ff7983a9c942b
@@ -322,13 +353,13 @@ libraries:
   accreditation:
     status: accredited
     clauz3: 0.3.1
-    date: '2026-12-09'
+    date: '2026-12-10'
     commit: 370f7db4d19feef8aa0ac04a894ff7983a9c942b
-    runner: local
-    run_url: null
+    runner: ci
+    run_url: https://github.com/normalform-ai/clauz3-registry/actions/runs/48603799470
     prover:
       z3: 5.5.0
-      python: 3.12.9
+      python: 3.12.16
     manifest: present
     cases:
       pass:
